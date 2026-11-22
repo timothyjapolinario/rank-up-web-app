@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { hydrateSelectedHubStore, useSelectedHubStore } from '../stores/selectedHubStore'
-import { hubService } from '../services/publicDataService'
-import type { Hub } from '../services/publicDataService'
+import { hydrateSelectedHubStore, useSelectedHubStore } from '../../stores/selectedHubStore'
+import { hubService } from '../../services/publicDataService'
+import type { Hub } from '../../services/publicDataService'
+
+import { errorMessage } from './errorMessage'
 
 let cachedHubs: Hub[] | undefined
 let hubsRequest: Promise<Hub[]> | undefined
@@ -48,25 +50,4 @@ export function usePublicHubs() {
   }, [setHubId])
 
   return { hubs, hubId, setHubId, loading, error }
-}
-
-export function errorMessage(cause: unknown) {
-  return cause instanceof Error ? cause.message : 'Something went wrong while loading RankUp data.'
-}
-
-export function formatDate(value: string) {
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value))
-}
-
-export function formatWinRate(value: number) {
-  return `${Math.round(value * 100)}%`
-}
-
-export function youtubeWatchUrl(videoId: string) {
-  return /^https?:\/\//i.test(videoId)
-    ? videoId
-    : `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`
 }

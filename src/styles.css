@@ -1,5 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 :root {
   font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
@@ -1608,7 +1610,7 @@ button:disabled {
 }
 
 .public-hub-picker > span:first-child,
-.public-filter > span {
+.public-filter > span:first-child {
   color: #819087;
   font-family: "DM Mono", monospace;
   font-size: 8px;
@@ -1631,12 +1633,6 @@ button:disabled {
 .public-hub-picker select option,
 .public-filter select option {
   background: #111a18;
-}
-
-.public-select-chevron {
-  color: #84948a;
-  font-size: 14px;
-  pointer-events: none;
 }
 
 .public-main {
@@ -2808,4 +2804,45 @@ button:disabled {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Keep the shadcn controls aligned with the public RankUp palette. */
+@theme inline {
+  --color-primary: var(--lime);
+  --color-primary-foreground: #17200c;
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-destructive: var(--red);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--lime);
+  --color-accent: var(--panel-raised);
+  --color-accent-foreground: var(--text);
+  --color-muted-foreground: var(--muted);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+}
+
+.public-hub-picker [data-slot="native-select-wrapper"],
+.public-filter [data-slot="native-select-wrapper"] {
+  min-width: 0;
+}
+
+.public-hub-picker select,
+.public-filter select {
+  padding-right: 1.75rem;
+  text-overflow: ellipsis;
+}
+
+.public-hub-picker select:focus-visible,
+.public-filter select:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+.public-error[data-slot="alert"] {
+  border: 0;
+  background: transparent;
+  gap: 0;
 }

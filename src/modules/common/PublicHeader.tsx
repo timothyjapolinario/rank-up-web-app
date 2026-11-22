@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import type { Hub } from "../services/publicDataService";
+import type { Hub } from "../../services/publicDataService";
+
+import { NativeSelect } from "./ui/native-select";
 
 export default function PublicHeader({
   hubs,
@@ -27,6 +29,7 @@ export default function PublicHeader({
         <nav className="public-nav" aria-label="Main navigation">
           <Link
             to="/"
+            activeOptions={{ exact: true }}
             activeProps={{ className: "public-nav-link active" }}
             className="public-nav-link"
           >
@@ -40,9 +43,9 @@ export default function PublicHeader({
             Matches
           </Link>
         </nav>
-        <label className="public-hub-picker">
+        <div className="public-hub-picker">
           <span>HUB</span>
-          <select
+          <NativeSelect
             aria-label="Select hub"
             value={hubId}
             onChange={(event) => onHubChange(event.target.value)}
@@ -57,11 +60,8 @@ export default function PublicHeader({
             ) : (
               <option value="">No hub(s) available</option>
             )}
-          </select>
-          <span className="public-select-chevron" aria-hidden="true">
-            ⌄
-          </span>
-        </label>
+          </NativeSelect>
+        </div>
       </div>
     </header>
   );
