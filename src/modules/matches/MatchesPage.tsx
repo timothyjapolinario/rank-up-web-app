@@ -4,11 +4,11 @@ import { PublicFooter } from '../common/PublicFooter'
 import { Alert } from '../common/ui/alert'
 import { Badge } from '../common/ui/badge'
 import { Button } from '../common/ui/button'
-import { NativeSelect } from '../common/ui/native-select'
+import { SearchableSelect } from '../common/ui/searchable-select'
 import { useMatchHistory } from './useMatchHistory'
 
 export function MatchesPage() {
-  const { hubs, hubId, changeHub, playerId, setPlayerId, roster, matchCards, loading, pageError, retry } = useMatchHistory()
+  const { hubs, hubId, changeHub, gameTypes, gameTypeId, setGameTypeId, playerId, setPlayerId, roster, matchCards, loading, pageError, retry } = useMatchHistory()
 
   return (
     <div className="public-app">
@@ -22,12 +22,17 @@ export function MatchesPage() {
         <section className="public-content">
           <div className="public-section-heading matches-heading">
             <div><span className="public-kicker">THE RECORD</span><h2>Match history</h2></div>
-            <div className="public-filter">
-              <span>PLAYER</span>
-              <NativeSelect aria-label="Filter by player" value={playerId} onChange={(event) => setPlayerId(event.target.value)}>
-                <option value="">All players</option>
-                {roster.map((player) => <option value={player.playerId} key={player.playerId}>{player.displayName}</option>)}
-              </NativeSelect>
+            <div className="match-filters">
+              <div className="public-filter">
+                <span>GAME TYPE</span>
+                <SearchableSelect label="Game type" value={gameTypeId} onChange={setGameTypeId}
+                  options={[{ value: '', label: 'All game types' }, ...gameTypes.map((type) => ({ value: type.id, label: type.name }))]} />
+              </div>
+              <div className="public-filter">
+                <span>PLAYER</span>
+                <SearchableSelect label="Player" value={playerId} onChange={setPlayerId}
+                  options={[{ value: '', label: 'All players' }, ...roster.map((player) => ({ value: player.id, label: player.displayName }))]} />
+              </div>
             </div>
           </div>
           {loading ? (
@@ -51,7 +56,7 @@ export function MatchesPage() {
                     key={match.id}
                   >
                     <div className="match-card-meta">
-                      <span className="match-date-label">{playedAt}</span>
+                      <span className="match-date-label">{playedAt} ? {match.gameTypeName ?? 'Legacy'}</span>
                       <Badge variant="outline" className="official-badge"><i /> OFFICIAL</Badge>
                     </div>
                     <div className="match-card-content">

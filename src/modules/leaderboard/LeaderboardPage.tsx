@@ -1,13 +1,14 @@
 import { Link } from '@tanstack/react-router'
 import PublicHeader from '../common/PublicHeader'
 import { PublicFooter } from '../common/PublicFooter'
+import { NativeSelect } from '../common/ui/native-select'
 import { Button } from '../common/ui/button'
 import { Alert } from '../common/ui/alert'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../common/ui/table'
 import { useLeaderboard } from './useLeaderboard'
 
 export function LeaderboardPage() {
-  const { hubs, hubId, setHubId, selectedHub, loading, pageError, rankedPlayers, retry } = useLeaderboard()
+  const { hubs, hubId, setHubId, selectedHub, loading, pageError, rankedPlayers, retry, gameTypes, gameTypeId, setGameTypeId } = useLeaderboard()
 
   return (
     <div className="public-app">
@@ -25,7 +26,9 @@ export function LeaderboardPage() {
               <span className="public-kicker">SEASON STANDINGS</span>
               <h2 id="leaderboard-title">Leaderboard</h2>
             </div>
-            <span className="public-total">{rankedPlayers.length} PLAYERS</span>
+            {gameTypes.length > 0 && <NativeSelect aria-label="Leaderboard game type" value={gameTypeId} onChange={(event) => setGameTypeId(event.target.value)}>
+              {gameTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
+            </NativeSelect>}
           </div>
 
           {loading ? (

@@ -26,6 +26,7 @@ export function usePublicHubs() {
   const [hubs, setHubs] = useState<Hub[]>(() => cachedHubs ?? [])
   const hubId = useSelectedHubStore((state) => state.hubId)
   const setHubId = useSelectedHubStore((state) => state.setHubId)
+  const reconcileHubId = useSelectedHubStore((state) => state.reconcileHubId)
   const [loading, setLoading] = useState(() => cachedHubs === undefined)
   const [error, setError] = useState('')
 
@@ -36,8 +37,7 @@ export function usePublicHubs() {
         const result = await loadPublicHubs()
         if (!active) return
         setHubs(result)
-        const selectedHubId = useSelectedHubStore.getState().hubId
-        setHubId(result.some((hub) => hub.id === selectedHubId) ? selectedHubId : result[0]?.id ?? '')
+        reconcileHubId(result.map((hub) => hub.id))
       } catch (cause: unknown) {
         if (active) setError(errorMessage(cause))
       } finally {
@@ -47,7 +47,7 @@ export function usePublicHubs() {
 
     void load()
     return () => { active = false }
-  }, [setHubId])
+  }, [reconcileHubId])
 
   return { hubs, hubId, setHubId, loading, error }
 }

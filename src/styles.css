@@ -2009,6 +2009,52 @@ button:disabled {
   min-height: 86px;
 }
 
+.match-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.searchable-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  width: 125px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.searchable-select-trigger:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+.searchable-select-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: max(12rem, var(--anchor-width));
+  max-width: var(--available-width);
+  max-height: min(18rem, var(--available-height));
+  padding: 6px;
+  border: 1px solid #324138;
+  border-radius: 8px;
+  background: #111a18;
+  color: #e9efea;
+  font-size: 12px;
+  box-shadow: 0 8px 24px #0005;
+}
+
+.searchable-select-list {
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .public-filter {
   min-width: 180px;
   justify-content: space-between;
@@ -2429,8 +2475,12 @@ button:disabled {
     flex-direction: column;
   }
 
-  .public-filter {
+  .match-filters {
     width: 100%;
+  }
+
+  .public-filter {
+    flex: 1 1 180px;
   }
 
   .public-filter select {

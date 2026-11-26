@@ -15,6 +15,36 @@ Routes:
 - `/matches` — official match history, filterable by hub and player
 - `/matches/:matchId` — match score and player rating changes
 
+## Run the stack with Docker Compose
+
+Keep this repository, `rank-up-admin-webapp`, and `rank-up-api` in the same parent directory. Start Docker Desktop in Linux container mode, then run these commands in PowerShell from this repository:
+
+```powershell
+Set-Location ../rank-up-api
+Copy-Item .env.example .env
+```
+
+Set a strong local `MSSQL_SA_PASSWORD` in `.env`. If you already have a Compose SQL Server volume, use its existing password.
+
+```powershell
+docker compose up -d --build
+```
+
+For a fresh local database, apply the schema before using API-backed features:
+
+```powershell
+docker compose run --rm -e Database__Migrate=true api
+```
+
+An existing database may need a migration review before running this command.
+
+- Public site with bundled sample data at http://localhost:3000
+- Admin and its API proxy at http://localhost:3001
+- API at http://localhost:8080/api/v1/hubs
+- SQL Server at `localhost,1433`
+
+Run `docker compose down` from `rank-up-api` to stop the stack. The SQL Server volume persists.
+
 ## Separate local admin app
 
 The admin workspace is a separate project in `../rank-up-admin-webapp` and runs at [http://127.0.0.1:3001](http://127.0.0.1:3001). It stores admin data in the browser and does not require the API. After verifying results, export the public ZIP and publish its `public.json` to the data URL above.

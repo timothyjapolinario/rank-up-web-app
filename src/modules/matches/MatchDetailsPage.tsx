@@ -24,7 +24,7 @@ export function MatchDetailsPage({ matchId }: { matchId: string }) {
             <section className="detail-intro">
               <div className="public-eyebrow"><span /> OFFICIAL MATCH</div>
               <h1>Match report</h1>
-              <p>{hub?.name ?? 'RankUp'} <span>·</span> {playedAt}</p>
+              <p>{hub?.name ?? 'RankUp'} <span>·</span> {playedAt} <span>?</span> {match.gameTypeName ?? 'Legacy'}</p>
             </section>
             <section className="match-scoreboard" aria-label="Match score">
               {teams.map(({ number: teamNumber, members, score, winner }) => (

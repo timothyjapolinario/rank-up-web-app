@@ -1,4 +1,17 @@
+export interface GameType {
+  id: string
+  name: string
+  isArchived: boolean
+}
+
+const legacyGameType = { id: 'legacy', name: 'Legacy', isArchived: true }
+
+export function getHubGameTypes(hub: Hub | undefined): GameType[] {
+  return hub ? hub.gameTypes ?? [legacyGameType] : []
+}
+
 export interface Hub {
+  gameTypes?: GameType[]
   id: string
   name: string
   location: string
@@ -17,6 +30,8 @@ export interface MatchMember {
 }
 
 export interface Match {
+  gameTypeId?: string
+  gameTypeName?: string
   id: string
   hubId: string
   playedAt: string
@@ -32,6 +47,7 @@ export interface Match {
 }
 
 export interface Player {
+  ratings?: { gameTypeId: string; currentMMR: number }[]
   id: string
   hubId: string
   displayName: string
@@ -58,16 +74,18 @@ export interface LeaderboardEntry {
 }
 
 export interface MatchFilters {
+  gameTypeId?: string
   hubId?: string
   playerId?: string
 }
 
 export interface HubService {
   getHubs(): Promise<Hub[]>
+  getRoster(hubId: string): Promise<Player[]>
 }
 
 export interface LeaderboardService {
-  getLeaderboard(hubId: string): Promise<LeaderboardEntry[]>
+  getLeaderboard(hubId: string, gameTypeId: string): Promise<LeaderboardEntry[]>
 }
 
 export interface MatchService {
@@ -81,7 +99,7 @@ interface PublicDataset {
   matches: Match[]
 }
 
-const PUBLIC_DATA_URL = 'https://data.timothy-apolinario.com/public.json'
+const PUBLIC_DATA_URL = import.meta.env.VITE_PUBLIC_DATA_URL || 'https://data.timothy-apolinario.com/public.json'
 const PUBLIC_DATA_ERROR = 'Public data unavailable to load.'
 
 function validatePublicDataset(data: unknown): PublicDataset {
@@ -122,13 +140,39 @@ export const hubService: HubService = {
     const dataset = await getPublicDataset()
     return dataset.hubs.filter((hub) => hub.isActive)
   },
-}
-
-export const leaderboardService: LeaderboardService = {
-  async getLeaderboard(hubId) {
+  async getRoster(hubId) {
     const dataset = await getPublicDataset()
     return dataset.players
       .filter((player) => player.hubId === hubId && player.isActive)
+      .sort((left, right) => left.displayName.localeCompare(right.displayName))
+  },
+}
+
+export const leaderboardService: LeaderboardService = {
+  async getLeaderboard(hubId, gameTypeId) {
+    const dataset = await getPublicDataset()
+    const stats = new Map<string, { wins: number; losses: number }>()
+    for (const match of dataset.matches) {
+      if (match.hubId !== hubId || !match.isOfficial || match.status !== 'Completed' ||
+          (match.gameTypeId ?? legacyGameType.id) !== gameTypeId) continue
+      for (const member of match.members) {
+        const record = stats.get(member.playerId) ?? { wins: 0, losses: 0 }
+        if (member.teamNumber === match.winningTeamNumber) record.wins++
+        else record.losses++
+        stats.set(member.playerId, record)
+      }
+    }
+
+    return dataset.players
+      .filter((player) => player.hubId === hubId && player.isActive)
+      .flatMap((player) => {
+        if (!player.ratings && gameTypeId === legacyGameType.id) return [player]
+        const rating = player.ratings?.find((item) => item.gameTypeId === gameTypeId)
+        const record = stats.get(player.id)
+        if (!rating || !record) return []
+        const totalMatches = record.wins + record.losses
+        return [{ ...player, ...record, currentMMR: rating.currentMMR, totalMatches, winRate: record.wins / totalMatches }]
+      })
       .sort(
         (left, right) =>
           right.currentMMR - left.currentMMR ||
@@ -149,6 +193,7 @@ export const matchService: MatchService = {
           match.isOfficial &&
           match.status === 'Completed' &&
           (!filters.hubId || match.hubId === filters.hubId) &&
+          (!filters.gameTypeId || (match.gameTypeId ?? legacyGameType.id) === filters.gameTypeId) &&
           (!filters.playerId ||
             match.members.some((member) => member.playerId === filters.playerId)),
       )
