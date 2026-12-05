@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { getHubGameTypes, leaderboardService, type LeaderboardEntry } from '../../services/publicDataService'
+import { leaderboardService, type LeaderboardEntry } from '../../services/publicDataService'
 import { errorMessage } from '../common/errorMessage'
+import { useGameTypeFilter } from '../common/useGameTypeFilter'
 import { usePublicHubs } from '../common/usePublicHubs'
 
 function rankPlayers(players: LeaderboardEntry[]) {
@@ -17,9 +18,8 @@ function rankPlayers(players: LeaderboardEntry[]) {
 export function useLeaderboard() {
   const { hubs, hubId, setHubId, loading: hubsLoading, error: hubsError } = usePublicHubs()
   const selectedHub = hubs.find((hub) => hub.id === hubId)
-  const gameTypes = getHubGameTypes(selectedHub)
-  const [selectedGameTypeId, setGameTypeId] = useState('')
-  const gameTypeId = gameTypes.find((type) => type.id === selectedGameTypeId)?.id
+  const { gameTypes, gameTypeId: selectedGameTypeId, setGameTypeId } = useGameTypeFilter(selectedHub)
+  const gameTypeId = selectedGameTypeId
     ?? gameTypes.find((type) => type.name === 'Legacy')?.id
     ?? gameTypes[0]?.id
   const [players, setPlayers] = useState<LeaderboardEntry[]>([])

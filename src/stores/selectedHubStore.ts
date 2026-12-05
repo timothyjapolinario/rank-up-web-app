@@ -3,6 +3,8 @@ import { persist } from 'zustand/middleware'
 
 interface SelectedHubState {
   hubId: string
+  gameTypeIds: Record<string, string>
+  setGameTypeId: (hubId: string, gameTypeId: string) => void
   setHubId: (hubId: string) => void
   reconcileHubId: (hubIds: string[]) => void
 }
@@ -11,6 +13,10 @@ const useStore = create<SelectedHubState>()(
   persist(
     (set) => ({
       hubId: '',
+      gameTypeIds: {},
+      setGameTypeId: (hubId, gameTypeId) => set(({ gameTypeIds }) => ({
+        gameTypeIds: { ...gameTypeIds, [hubId]: gameTypeId },
+      })),
       setHubId: (hubId) => set({ hubId }),
       reconcileHubId: (hubIds) => set(({ hubId }) => ({
         hubId: hubIds.includes(hubId) ? hubId : hubIds[0] ?? '',

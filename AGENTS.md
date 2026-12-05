@@ -12,3 +12,4 @@
   database changes unless explicitly requested.
 - Keep it simple and straight forward. Minimum change
 - Reuse components
+- Don't change anything from workspace except current project.
