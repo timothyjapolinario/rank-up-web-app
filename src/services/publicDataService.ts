@@ -46,6 +46,14 @@ export interface Match {
   members: MatchMember[]
 }
 
+export interface MatchSession {
+  id: string
+  hubId: string
+  name: string
+  scheduledAt: string
+  status: 1 | 2 | 3
+}
+
 export interface Player {
   ratings?: { gameTypeId: string; currentMMR: number }[]
   id: string
@@ -94,6 +102,7 @@ export interface MatchService {
 }
 
 interface PublicDataset {
+  sessions?: MatchSession[]
   hubs: Hub[]
   players: Player[]
   matches: Match[]
@@ -111,7 +120,8 @@ function validatePublicDataset(data: unknown): PublicDataset {
     !('players' in data) ||
     !Array.isArray(data.players) ||
     !('matches' in data) ||
-    !Array.isArray(data.matches)
+    !Array.isArray(data.matches) ||
+    ('sessions' in data && !Array.isArray(data.sessions))
   ) {
     throw new Error(PUBLIC_DATA_ERROR)
   }
@@ -213,5 +223,12 @@ export const matchService: MatchService = {
           match.status === 'Completed',
       ) ?? null
     )
+  },
+}
+
+export const sessionService = {
+  async getSessions(hubId: string) {
+    const dataset = await getPublicDataset()
+    return (dataset.sessions ?? []).filter((session) => session.hubId === hubId)
   },
 }

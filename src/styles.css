@@ -1711,6 +1711,68 @@ button:disabled {
   background: linear-gradient(145deg, rgba(20, 29, 26, 0.96), rgba(15, 22, 21, 0.98));
 }
 
+.public-content.public-sessions {
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+
+.public-sessions h1 {
+  margin: 0 0 24px;
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.public-session-panel {
+  overflow: hidden;
+  border: 1px solid #26332e;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #141d1a, #0f1615);
+}
+
+.public-session-panel > h2,
+.public-session-panel > p,
+.public-session-row {
+  padding: 16px clamp(12px, 3vw, 22px);
+}
+
+.public-session-panel > h2 {
+  border-bottom: 1px solid #26332e;
+  font-weight: 700;
+}
+
+.public-session-panel li + li {
+  border-top: 1px solid #26332e;
+}
+
+.public-session-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.public-session-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 8px;
+  background: #1a251e;
+}
+
+.public-session-panel > p,
+.public-session-row time,
+.public-session-icon {
+  color: #a2afa7;
+  font-size: 13px;
+}
+
+.public-session-row .status-tag {
+  font-size: 11px;
+}
+
 .public-section-heading {
   display: flex;
   min-height: 86px;
@@ -2385,7 +2447,7 @@ button:disabled {
     left: 0;
     height: 57px;
     justify-content: center;
-    gap: clamp(38px, 13vw, 80px);
+    gap: clamp(20px, 8vw, 60px);
     border-top: 1px solid #29362f;
     background: rgba(10, 16, 21, 0.96);
     backdrop-filter: blur(14px);

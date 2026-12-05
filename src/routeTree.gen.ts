@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MatchesRouteImport } from './routes/matches'
+import { Route as SessionsRouteImport } from './routes/sessions'
 import { Route as MatchesMatchIdRouteImport } from './routes/matches_.$matchId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const MatchesRoute = MatchesRouteImport.update({
   path: '/matches',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SessionsRoute = SessionsRouteImport.update({
+  id: '/sessions',
+  path: '/sessions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MatchesMatchIdRoute = MatchesMatchIdRouteImport.update({
   id: '/matches_/$matchId',
   path: '/matches/$matchId',
@@ -32,30 +38,34 @@ const MatchesMatchIdRoute = MatchesMatchIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/matches': typeof MatchesRoute
+  '/sessions': typeof SessionsRoute
   '/matches/$matchId': typeof MatchesMatchIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/matches': typeof MatchesRoute
+  '/sessions': typeof SessionsRoute
   '/matches/$matchId': typeof MatchesMatchIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/matches': typeof MatchesRoute
+  '/sessions': typeof SessionsRoute
   '/matches_/$matchId': typeof MatchesMatchIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/matches' | '/matches/$matchId'
+  fullPaths: '/' | '/matches' | '/sessions' | '/matches/$matchId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/matches' | '/matches/$matchId'
-  id: '__root__' | '/' | '/matches' | '/matches_/$matchId'
+  to: '/' | '/matches' | '/sessions' | '/matches/$matchId'
+  id: '__root__' | '/' | '/matches' | '/sessions' | '/matches_/$matchId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MatchesRoute: typeof MatchesRoute
+  SessionsRoute: typeof SessionsRoute
   MatchesMatchIdRoute: typeof MatchesMatchIdRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MatchesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sessions': {
+      id: '/sessions'
+      path: '/sessions'
+      fullPath: '/sessions'
+      preLoaderRoute: typeof SessionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/matches_/$matchId': {
       id: '/matches_/$matchId'
       path: '/matches/$matchId'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MatchesRoute: MatchesRoute,
+  SessionsRoute: SessionsRoute,
   MatchesMatchIdRoute: MatchesMatchIdRoute,
 }
 export const routeTree = rootRouteImport

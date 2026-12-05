@@ -14,6 +14,7 @@ Routes:
 - `/` — hub leaderboard
 - `/matches` — official match history, filterable by hub and player
 - `/matches/:matchId` — match score and player rating changes
+- `/sessions` — upcoming and other sessions for the selected hub
 
 ## Run the stack with Docker Compose
 
@@ -54,6 +55,8 @@ The admin workspace is a separate project in `../rank-up-admin-webapp` and runs 
 The remote JSON includes hubs, players with current records, and completed match results with team assignments and rating snapshots. The data host must allow browser requests from `https://rank-up.timothy-apolinario.com` by returning an appropriate `Access-Control-Allow-Origin` response header.
 
 The async `HubService`, `LeaderboardService`, and `MatchService` contracts and their remote JSON implementation are defined in `src/services/publicDataService.ts`.
+
+Sessions use the same public JSON. Add a top-level `sessions` array with `id`, `hubId`, `name`, `scheduledAt` (ISO 8601), and `status` (`1` scheduled, `2` completed, `3` cancelled). Older exports without this array show empty session lists. The admin exporter needs to include the array before its exports can populate the public Sessions page.
 
 ## Build
 

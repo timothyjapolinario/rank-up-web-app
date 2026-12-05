@@ -42,6 +42,13 @@ export default function PublicHeader({
           >
             Matches
           </Link>
+          <Link
+            to="/sessions"
+            activeProps={{ className: "public-nav-link active" }}
+            className="public-nav-link"
+          >
+            Sessions
+          </Link>
         </nav>
         <div className="public-hub-picker">
           <span>HUB</span>
