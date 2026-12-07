@@ -17,8 +17,8 @@ export function getRankingDivision(mmr: number, rank: number): RankingDivision {
   if (mmr < 1100) return 'C'
   if (mmr < 1150) return 'B'
   if (rank === 1) return 'SSS'
-  if (rank <= 4) return 'SS'
-  if (rank <= 10) return 'S'
+  if (rank <= 3) return 'SS'
+  if (rank <= 5) return 'S'
   return 'A'
 }
 
