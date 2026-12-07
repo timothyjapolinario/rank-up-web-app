@@ -6,6 +6,8 @@ import { Button } from '../common/ui/button'
 import { Alert } from '../common/ui/alert'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../common/ui/table'
 import { useLeaderboard } from './useLeaderboard'
+import { DivisionBadge } from './DivisionBadge'
+import { DivisionTooltip } from './DivisionTooltip'
 
 export function LeaderboardPage() {
   const { hubs, hubId, setHubId, selectedHub, loading, pageError, rankedPlayers, retry, gameTypes, gameTypeId, setGameTypeId } = useLeaderboard()
@@ -47,12 +49,26 @@ export function LeaderboardPage() {
             <div className="leaderboard-wrap">
               <Table className="leaderboard-table">
                 <TableHeader>
-                  <TableRow><TableHead scope="col">RANK</TableHead><TableHead scope="col">PLAYER</TableHead><TableHead scope="col">MMR</TableHead><TableHead scope="col">W</TableHead><TableHead scope="col">L</TableHead><TableHead scope="col">WIN RATE</TableHead></TableRow>
+                  <TableRow>
+                    <TableHead scope="col">
+                      <span className="inline-flex items-center gap-1">RANK <DivisionTooltip /></span>
+                    </TableHead>
+                    <TableHead scope="col">PLAYER</TableHead>
+                    <TableHead scope="col">MMR</TableHead>
+                    <TableHead scope="col">W</TableHead>
+                    <TableHead scope="col">L</TableHead>
+                    <TableHead scope="col">WIN RATE</TableHead>
+                  </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {rankedPlayers.map(({ player, rank, winRate }, index) => (
+                  {rankedPlayers.map(({ player, rank, division, winRate }, index) => (
                     <TableRow key={player.playerId} className={rank === 1 ? 'leaderboard-top' : ''}>
-                      <TableCell><span className={`leaderboard-rank ${rank <= 3 ? `rank-${rank}` : ''}`}>{String(rank).padStart(2, '0')}</span></TableCell>
+                      <TableCell>
+                        <div className="inline-flex items-center gap-3">
+                          <span className={`leaderboard-rank ${rank <= 3 ? `rank-${rank}` : ''}`}>{String(rank).padStart(2, '0')}</span>
+                          <DivisionBadge division={division} />
+                        </div>
+                      </TableCell>
                       <TableCell>
                         <div className="public-player">
                           <span className={`public-player-avatar avatar-${index % 5}`}>{player.displayName.slice(0, 1).toUpperCase()}</span>

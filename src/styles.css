@@ -1927,6 +1927,110 @@ button:disabled {
   letter-spacing: 0.05em;
 }
 
+.division-badge {
+  position: relative;
+  display: inline-grid;
+  min-width: 42px;
+  place-items: center;
+  border: 1px solid var(--division-color);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--division-color) 14%, #0b110e);
+  color: var(--division-color);
+  padding: 3px 7px;
+  font-family: "DM Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.division-badge[data-division="SSS"] {
+  min-width: 49px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #ff4545;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  filter: drop-shadow(0 2px 4px #dc262655);
+}
+
+.division-badge[data-division="SSS"] .division-label {
+  --shield-shape: polygon(10% 0, 90% 0, 100% 19%, 95% 72%, 86% 88%, 63% 88%, 50% 100%, 37% 88%, 14% 88%, 5% 72%, 0 19%);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 100%;
+  height: 25px;
+  place-items: center;
+  padding-bottom: 2px;
+  clip-path: var(--shield-shape);
+  background: linear-gradient(145deg, #f8d67e 8%, #a85116 25%, #ffdc85 48%, #bd6321 70%, #ffdf89 87%);
+  text-shadow: 0 1px 3px #550909;
+}
+
+.division-badge[data-division="SSS"] .division-label::before {
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  clip-path: var(--shield-shape);
+  background: radial-gradient(ellipse at top, #501b1b, #301818 83%);
+  content: "";
+}
+
+.division-fire {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  width: 54px;
+  height: 27px;
+  transform: translateX(-50%) scale(0.72);
+  transform-origin: center 17px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px #dc262680);
+}
+
+.division-fire span {
+  position: absolute;
+  left: 14px;
+  width: 24px;
+  height: 27px;
+  background: linear-gradient(to top, #ffbd55, #ff541f 45%, #d91d13 88%);
+  clip-path: path("M2 27C-2 19 7 16 6 10C10 14 12 12 13 7C15 3 19 1 24 0C19 5 19 8 21 12C25 19 20 24 17 27Z");
+  transform-origin: center bottom;
+}
+
+.division-fire span:first-child {
+  left: 2px;
+  top: 4px;
+  scale: 0.85 0.8;
+}
+
+.division-fire span:last-child {
+  left: 26px;
+  top: 4px;
+  scale: -0.8 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .division-fire span {
+    animation: division-flame-flicker 720ms ease-in-out infinite alternate;
+  }
+
+  .division-fire span:first-child {
+    animation-delay: -350ms;
+  }
+
+  .division-fire span:last-child {
+    animation-delay: -550ms;
+  }
+}
+
+@keyframes division-flame-flicker {
+  0% { transform: skewX(-9deg) scaleY(0.78); opacity: 0.82; }
+  45% { transform: skewX(5deg) scaleY(0.94); opacity: 1; }
+  100% { transform: skewX(-4deg) scaleY(1.07); opacity: 0.92; }
+}
+
 .public-mmr {
   color: #e3f2d2;
   font-family: "DM Mono", monospace;

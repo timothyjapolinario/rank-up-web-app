@@ -3,6 +3,7 @@ import { leaderboardService, type LeaderboardEntry } from '../../services/public
 import { errorMessage } from '../common/errorMessage'
 import { useGameTypeFilter } from '../common/useGameTypeFilter'
 import { usePublicHubs } from '../common/usePublicHubs'
+import { getRankingDivision } from './rankingDivision'
 
 function rankPlayers(players: LeaderboardEntry[]) {
   let previousMMR: number | undefined
@@ -11,7 +12,12 @@ function rankPlayers(players: LeaderboardEntry[]) {
   return players.map((player, index) => {
     if (index === 0 || player.currentMMR !== previousMMR) rank = index + 1
     previousMMR = player.currentMMR
-    return { player, rank, winRate: `${Math.round(player.winRate * 100)}%` }
+    return {
+      player,
+      rank,
+      division: getRankingDivision(player.currentMMR, rank),
+      winRate: `${Math.round(player.winRate * 100)}%`,
+    }
   })
 }
 
