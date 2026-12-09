@@ -24,7 +24,7 @@ export function LeaderboardPage() {
         </section>
 
         <section className="public-content" aria-labelledby="leaderboard-title">
-          <div className="public-section-heading">
+          <div className="public-section-heading leaderboard-heading">
             <div>
               <span className="public-kicker">SEASON STANDINGS</span>
               <h2 id="leaderboard-title">Leaderboard</h2>
