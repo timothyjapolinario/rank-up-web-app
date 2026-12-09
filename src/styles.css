@@ -3062,3 +3062,124 @@ button:disabled {
   background: transparent;
   gap: 0;
 }
+
+.public-player-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 3px;
+}
+
+.public-player-link:hover,
+.public-player-link:focus-visible {
+  color: var(--lime);
+}
+
+.public-match-card {
+  position: relative;
+}
+
+.public-match-card .match-details-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.public-match-card .public-player-link {
+  position: relative;
+  z-index: 1;
+}
+
+.player-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #293730;
+  border-radius: 8px;
+  background: #293730;
+}
+
+.player-profile-stats > div {
+  min-width: 0;
+  padding: 14px 17px;
+  background: #131b18;
+}
+
+.player-profile-stats dt {
+  color: #a0b0a5;
+}
+
+.player-profile-stats dd {
+  margin: 3px 0 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.player-record-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.player-record-table :is(th, td) {
+  padding: 12px clamp(10px, 2vw, 22px);
+}
+
+.player-record-table :is(th, td):not(:first-child) {
+  text-align: right;
+}
+
+.player-record-table tr {
+  border-color: #293730;
+}
+
+.player-record-table thead th {
+  height: auto;
+  background: #19241e;
+  color: #aebfb3;
+  font: 500 10px "DM Mono", monospace;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.player-record-table tbody tr:hover {
+  background: #19241e;
+}
+
+.player-record-table tbody th {
+  text-align: left;
+  font-weight: 650;
+}
+
+.player-record-mmr {
+  color: #c4f36b;
+  font-weight: 650;
+}
+
+.player-record-win-rate {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.player-record-win-track {
+  width: clamp(2rem, 6vw, 4rem);
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #2c3931;
+}
+
+.player-record-win-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lime);
+}
+
+@media (max-width: 600px) {
+  .player-record-win-track {
+    display: none;
+  }
+}

@@ -194,24 +194,27 @@ export const leaderboardService: LeaderboardService = {
   },
 }
 
+function getPublicMatches(dataset: PublicDataset, filters: MatchFilters = {}) {
+  return dataset.matches
+    .filter(
+      (match) =>
+        match.isOfficial &&
+        match.status === 'Completed' &&
+        (!filters.hubId || match.hubId === filters.hubId) &&
+        (!filters.gameTypeId || (match.gameTypeId ?? legacyGameType.id) === filters.gameTypeId) &&
+        (!filters.playerId ||
+          match.members.some((member) => member.playerId === filters.playerId)),
+    )
+    .sort(
+      (left, right) =>
+        right.playedAt.localeCompare(left.playedAt) ||
+        right.id.localeCompare(left.id),
+    )
+}
+
 export const matchService: MatchService = {
-  async getMatches(filters = {}) {
-    const dataset = await getPublicDataset()
-    return dataset.matches
-      .filter(
-        (match) =>
-          match.isOfficial &&
-          match.status === 'Completed' &&
-          (!filters.hubId || match.hubId === filters.hubId) &&
-          (!filters.gameTypeId || (match.gameTypeId ?? legacyGameType.id) === filters.gameTypeId) &&
-          (!filters.playerId ||
-            match.members.some((member) => member.playerId === filters.playerId)),
-      )
-      .sort(
-        (left, right) =>
-          right.playedAt.localeCompare(left.playedAt) ||
-          right.id.localeCompare(left.id),
-      )
+  async getMatches(filters) {
+    return getPublicMatches(await getPublicDataset(), filters)
   },
   async getMatchById(matchId) {
     const dataset = await getPublicDataset()
@@ -223,6 +226,70 @@ export const matchService: MatchService = {
           match.status === 'Completed',
       ) ?? null
     )
+  },
+}
+
+export const playerService = {
+  async getProfile(playerId: string) {
+    const dataset = await getPublicDataset()
+    const player = dataset.players.find((item) => item.id === playerId)
+    const matches = getPublicMatches(dataset, { playerId })
+    const lastMatch = matches[0]
+    const lastMember = lastMatch?.members.find((member) => member.playerId === playerId)
+    const displayName = player?.displayName ?? lastMember?.displayName
+    if (displayName === undefined) return null
+
+    const hub = dataset.hubs.find((item) => item.id === (player?.hubId ?? lastMatch?.hubId))
+    const gameTypes = getHubGameTypes(hub)
+    const records = new Map<string, {
+      gameTypeId: string
+      name: string
+      currentMMR?: number
+      matches: number
+      wins: number
+    }>()
+    let wins = 0
+    for (const match of matches) {
+      const member = match.members.find((item) => item.playerId === playerId)
+      if (!member) continue
+
+      const gameTypeId = match.gameTypeId ?? legacyGameType.id
+      const record = records.get(gameTypeId) ?? {
+        gameTypeId,
+        name: gameTypes.find((type) => type.id === gameTypeId)?.name ?? match.gameTypeName ?? 'Legacy',
+        matches: 0,
+        wins: 0,
+      }
+      record.matches++
+      if (member.teamNumber === match.winningTeamNumber) {
+        record.wins++
+        wins++
+      }
+      if (record.currentMMR === undefined && Number.isFinite(member.mmrAfter)) {
+        record.currentMMR = member.mmrAfter
+      }
+      records.set(gameTypeId, record)
+    }
+    const publishedRatings = player?.ratings ?? (player && Number.isFinite(player.currentMMR)
+      ? [{ gameTypeId: legacyGameType.id, currentMMR: player.currentMMR }]
+      : [])
+    for (const rating of publishedRatings) {
+      const record = records.get(rating.gameTypeId) ?? {
+        gameTypeId: rating.gameTypeId,
+        name: gameTypes.find((type) => type.id === rating.gameTypeId)?.name ?? 'Legacy',
+        matches: 0,
+        wins: 0,
+      }
+      records.set(rating.gameTypeId, { ...record, currentMMR: rating.currentMMR })
+    }
+
+    return {
+      displayName,
+      hubName: hub?.name,
+      matches,
+      gameTypeRecords: [...records.values()],
+      wins,
+    }
   },
 }
 

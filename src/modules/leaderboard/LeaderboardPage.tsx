@@ -1,16 +1,17 @@
 import { Link } from '@tanstack/react-router'
 import PublicHeader from '../common/PublicHeader'
 import { PublicFooter } from '../common/PublicFooter'
-import { NativeSelect } from '../common/ui/native-select'
+import { SearchableSelect } from '../common/ui/searchable-select'
 import { Button } from '../common/ui/button'
 import { Alert } from '../common/ui/alert'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../common/ui/table'
 import { useLeaderboard } from './useLeaderboard'
+import { PlayerLink } from '../players/PlayerLink'
 import { DivisionBadge } from './DivisionBadge'
 import { DivisionTooltip } from './DivisionTooltip'
 
 export function LeaderboardPage() {
-  const { hubs, hubId, setHubId, selectedHub, loading, pageError, rankedPlayers, retry, gameTypes, gameTypeId, setGameTypeId } = useLeaderboard()
+  const { hubs, hubId, setHubId, selectedHub, loading, pageError, rankedPlayers, retry, gameTypes, gameTypeId, setGameTypeId, playerId, setPlayerId, roster } = useLeaderboard()
 
   return (
     <div className="public-app">
@@ -28,9 +29,18 @@ export function LeaderboardPage() {
               <span className="public-kicker">SEASON STANDINGS</span>
               <h2 id="leaderboard-title">Leaderboard</h2>
             </div>
-            {gameTypes.length > 0 && <NativeSelect aria-label="Leaderboard game type" value={gameTypeId} onChange={(event) => setGameTypeId(event.target.value)}>
-              {gameTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
-            </NativeSelect>}
+            <div className="match-filters">
+              {gameTypes.length > 0 && <div className="public-filter">
+                <span>GAME TYPE</span>
+                <SearchableSelect label="Game type" value={gameTypeId} onChange={setGameTypeId}
+                  options={gameTypes.map((type) => ({ value: type.id, label: type.name }))} />
+              </div>}
+              <div className="public-filter">
+                <span>PLAYER</span>
+                <SearchableSelect label="Player" value={playerId} onChange={setPlayerId}
+                  options={[{ value: '', label: 'All players' }, ...roster.map((player) => ({ value: player.id, label: player.displayName }))]} />
+              </div>
+            </div>
           </div>
 
           {loading ? (
@@ -44,7 +54,10 @@ export function LeaderboardPage() {
           ) : !hubs.length ? (
             <div className="public-state"><strong>No hubs published yet</strong><p>Check back when the first hub is ready.</p></div>
           ) : !rankedPlayers.length ? (
-            <div className="public-state"><strong>No ranked players yet</strong><p>Official match results will bring the leaderboard to life.</p></div>
+            <div className="public-state">
+              <strong>{playerId ? 'No ranked results for this player' : 'No ranked players yet'}</strong>
+              <p>{playerId ? 'Try another player or clear the player filter.' : 'Official match results will bring the leaderboard to life.'}</p>
+            </div>
           ) : (
             <div className="leaderboard-wrap">
               <Table className="leaderboard-table">
@@ -72,7 +85,7 @@ export function LeaderboardPage() {
                       <TableCell>
                         <div className="public-player">
                           <span className={`public-player-avatar avatar-${index % 5}`}>{player.displayName.slice(0, 1).toUpperCase()}</span>
-                          <strong>{player.displayName}</strong>
+                          <strong><PlayerLink playerId={player.playerId} displayName={player.displayName} /></strong>
                           {rank === 1 && <span className="leader-crown">TOP PLAYER</span>}
                         </div>
                       </TableCell>

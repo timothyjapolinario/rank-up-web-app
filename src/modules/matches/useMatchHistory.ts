@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { hubService, matchService, type Player, type Match } from '../../services/publicDataService'
-import { formatDate } from './matchFormatting'
 import { errorMessage } from '../common/errorMessage'
 import { useGameTypeFilter } from '../common/useGameTypeFilter'
+import { usePlayerFilter } from '../common/usePlayerFilter'
 import { usePublicHubs } from '../common/usePublicHubs'
 
 export function useMatchHistory() {
@@ -12,7 +12,7 @@ export function useMatchHistory() {
   const selectedHub = hubs.find((hub) => hub.id === hubId)
   const selectedHubId = selectedHub?.id
   const { gameTypes, gameTypeId = '', setGameTypeId } = useGameTypeFilter(selectedHub)
-  const [playerId, setPlayerId] = useState('')
+  const { playerId, setPlayerId } = usePlayerFilter(selectedHub)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -41,17 +41,6 @@ export function useMatchHistory() {
   const pageError = hubsError || error
 
   const retry = () => window.location.reload()
-  function changeHub(value: string) {
-    setHubId(value)
-    setPlayerId('')
-  }
 
-  const matchCards = matches.map((match) => ({
-    match,
-    playedAt: formatDate(match.playedAt),
-    teamOne: match.members.filter((member) => member.teamNumber === 1),
-    teamTwo: match.members.filter((member) => member.teamNumber === 2),
-  }))
-
-  return { hubs, hubId, changeHub, gameTypes, gameTypeId, setGameTypeId, playerId, setPlayerId, roster, matchCards, loading: hubsLoading || loading, pageError, retry }
+  return { hubs, hubId, changeHub: setHubId, gameTypes, gameTypeId, setGameTypeId, playerId, setPlayerId, roster, matches, loading: hubsLoading || loading, pageError, retry }
 }

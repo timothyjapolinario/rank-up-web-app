@@ -4,6 +4,7 @@ import { PublicFooter } from '../common/PublicFooter'
 import { Alert } from '../common/ui/alert'
 import { Badge } from '../common/ui/badge'
 import { useMatchDetails } from './useMatchDetails'
+import { PlayerLink } from '../players/PlayerLink'
 
 export function MatchDetailsPage({ matchId }: { matchId: string }) {
   const { hubs, hubId, setHubId, loading, error, match, hub, teams, playedAt, videoUrl } = useMatchDetails(matchId)
@@ -32,7 +33,7 @@ export function MatchDetailsPage({ matchId }: { matchId: string }) {
                     <span className="public-kicker">TEAM 0{teamNumber}{winner ? ' · WINNER' : ''}</span>
                     <strong className="scoreboard-score">{score}</strong>
                     <div className="scoreboard-members">
-                      {members.map((member) => <span key={member.id}>{member.displayName}</span>)}
+                      {members.map((member) => <PlayerLink key={member.id} playerId={member.playerId} displayName={member.displayName} />)}
                     </div>
                   </article>
               ))}
@@ -47,7 +48,7 @@ export function MatchDetailsPage({ matchId }: { matchId: string }) {
                   <div className="rating-row" key={member.id}>
                     <div className="rating-player">
                       <span className={`public-player-avatar avatar-${member.teamNumber}`}>{member.displayName.slice(0, 1).toUpperCase()}</span>
-                      <div><strong>{member.displayName}</strong><small>Team {member.teamNumber} · {member.mmrBefore.toLocaleString()} MMR</small></div>
+                      <div><strong><PlayerLink playerId={member.playerId} displayName={member.displayName} /></strong><small>Team {member.teamNumber} · {member.mmrBefore.toLocaleString()} MMR</small></div>
                     </div>
                     <span className={`rating-change ${member.mmrChange > 0 ? 'rating-positive' : 'rating-negative'}`}>
                       {member.mmrChange > 0 ? '+' : ''}{member.mmrChange.toLocaleString()}
